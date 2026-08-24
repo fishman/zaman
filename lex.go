@@ -239,17 +239,23 @@ func cjkSuffix(s string, i, v int, l *Locale) (int, []Token, bool) {
 	return 0, nil, false
 }
 
-// cjkClock parses N点/N時 optionally followed by N分 or 半.
+// cjkClock parses N点/N時 plus the minute: 半 (30), a minute word like 一刻
+// (from the trie), or a bare numeral (三点二十 = 3:20).
 func cjkClock(s string, i, v int, l *Locale) (int, []Token, bool) {
 	_, sz := utf8.DecodeRuneInString(s[i:])
 	j := i + sz
 	m := 0
 	if r2, s2 := utf8.DecodeRuneInString(s[j:]); r2 == '半' {
 		m, j = 30, j+s2
-	} else if v2, e2, ok2 := l.num.Parse(s, j); ok2 && e2 > j {
-		if r3, s3 := utf8.DecodeRuneInString(s[e2:]); r3 == '分' {
-			m, j = v2, e2+s3
+	} else if toks2, end2, ok2 := l.trie.walk(s, j); ok2 {
+		for _, t := range toks2 {
+			if t.Kind == KindScalar {
+				m = t.Value
+			}
 		}
+		j = end2
+	} else if v2, e2, ok2 := l.num.Parse(s, j); ok2 && e2 > j {
+		m, j = v2, e2
 	}
 	return j, []Token{{Kind: KindClock, Value: v*60 + m}}, true
 }

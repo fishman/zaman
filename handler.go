@@ -50,10 +50,21 @@ func (s *span) nextYear(t time.Time) time.Time {
 	return s.cal.ToTime(y+1, mo, d)
 }
 
+// currentYear is the year a bare month/day attributes to: the year already
+// resolved on the span when one exists (明年三月 -> 2025), else the locale's
+// current year.
+func (s *span) currentYear() int {
+	if s.hasDate {
+		y, _, _ := s.cal.FromTime(s.begin)
+		return y
+	}
+	return s.nowYear()
+}
+
 // applyAbsDate: [Month, Day] or [Month, Day, Year].
 func (s *span) applyAbsDate(toks []Token) {
 	mo, d := toks[0].Value, toks[1].Value
-	y := s.nowYear()
+	y := s.currentYear()
 	if len(toks) == 3 {
 		y = toks[2].Value
 		s.explicitYear = true
@@ -77,7 +88,7 @@ func (s *span) applyAbsDayMonthYear(toks []Token) {
 
 // applyMonthOnly: [Month] resolves to the 1st of that month.
 func (s *span) applyMonthOnly(toks []Token) {
-	s.setDate(s.nowYear(), toks[0].Value, 1)
+	s.setDate(s.currentYear(), toks[0].Value, 1)
 	s.rolloverYear = true
 }
 
@@ -195,6 +206,9 @@ func (s *span) applyGrabberUnit(toks []Token) {
 		y, _, _ := s.cal.FromTime(s.now)
 		t := s.cal.ToTime(y+grab, 1, 1)
 		s.begin, s.end = t, s.cal.ToTime(y+grab+1, 1, 1)
+		if grab != 0 {
+			s.explicitYear = true
+		}
 	}
 	s.hasDate = true
 }

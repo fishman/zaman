@@ -9,7 +9,7 @@ func init() {
 // zhComposedNumerals reads 一二三... with 十百千万億 unit words.
 var zhComposedNumerals = ComposedNumerals{
 	Digits: map[rune]int{
-		'零': 0, '〇': 0, '一': 1, '二': 2, '三': 3, '四': 4,
+		'零': 0, '〇': 0, '一': 1, '二': 2, '两': 2, '三': 3, '四': 4,
 		'五': 5, '六': 6, '七': 7, '八': 8, '九': 9,
 	},
 	Units: map[rune]int{'十': 10, '百': 100, '千': 1000, '万': 10000, '亿': 100000000, '億': 100000000},
@@ -81,8 +81,20 @@ func zhWords() []word {
 		{text: "明天", toks: []Token{{Kind: KindRelative, Value: 1}}},
 		{text: "昨天", toks: []Token{{Kind: KindRelative, Value: -1}}},
 		{text: "前天", toks: []Token{{Kind: KindRelative, Value: -2}}},
+		{text: "大前天", toks: []Token{{Kind: KindRelative, Value: -3}}},
 		{text: "后天", toks: []Token{{Kind: KindRelative, Value: 2}}},
+		{text: "大后天", toks: []Token{{Kind: KindRelative, Value: 3}}},
 		{text: "现在", toks: []Token{{Kind: KindRelative, Value: 0}}},
+
+		{text: "今年", toks: []Token{{Kind: KindGrabber, Value: 0}, {Kind: KindYear}}},
+		{text: "明年", toks: []Token{{Kind: KindGrabber, Value: 1}, {Kind: KindYear}}},
+		{text: "去年", toks: []Token{{Kind: KindGrabber, Value: -1}, {Kind: KindYear}}},
+
+		{text: "半小时", toks: []Token{{Kind: KindScalar, Value: 30}, {Kind: KindMinute}}},
+		{text: "半个小时", toks: []Token{{Kind: KindScalar, Value: 30}, {Kind: KindMinute}}},
+		{text: "一刻", toks: []Token{{Kind: KindScalar, Value: 15}, {Kind: KindMinute}}},
+		{text: "一刻钟", toks: []Token{{Kind: KindScalar, Value: 15}, {Kind: KindMinute}}},
+		{text: "小时", toks: []Token{{Kind: KindHour}}},
 
 		{text: "上", toks: []Token{{Kind: KindGrabber, Value: -1}}},
 		{text: "下", toks: []Token{{Kind: KindGrabber, Value: 1}}},
