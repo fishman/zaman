@@ -1,8 +1,9 @@
 # zaman
 
-Natural-language date and time parsing for the whole world. Idiomatic Go,
-data-driven locales: adding a language is adding tables (words, numerals,
-calendar, handler patterns), never forking a parser.
+Natural-language date and time parsing for the whole world. One Go engine
+parses English, Persian, Arabic, and Chinese - each with its own digit script
+and calendar (Solar Hijri, lunar Hijri). Adding a language is adding tables
+(words, numerals, calendar, handler patterns), never forking a parser.
 
 ```go
 r, err := zaman.Parse("tomorrow at 10:30", nil)

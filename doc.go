@@ -1,7 +1,7 @@
-// Package zaman parses natural-language dates and times. It is a data-driven
-// port of the chronic model (tokenize, tag, handle) with one closed set of
-// semantic token kinds, so a locale is a table of words, numerals, and
-// handler patterns, never a parser fork.
+// Package zaman parses natural-language dates and times in any language.
+// English, Persian, Arabic, and Chinese each use their own digit script and
+// calendar (Solar Hijri, lunar Hijri); a locale is a table of words,
+// numerals, and handler patterns, never a parser fork.
 //
 // # Quick start
 //
