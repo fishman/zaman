@@ -7,6 +7,7 @@ import "time"
 type span struct {
 	now           time.Time
 	cal           Calendar
+	loc           *time.Location
 	weekStart     time.Weekday
 	ambigRange    int
 	defaultEndian Endian
@@ -22,7 +23,7 @@ type span struct {
 
 func (s *span) startOfDay(t time.Time) time.Time {
 	y, m, d := t.Date()
-	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
+	return time.Date(y, m, d, 0, 0, 0, 0, s.loc)
 }
 
 func (s *span) baseDay() time.Time {
@@ -33,7 +34,7 @@ func (s *span) baseDay() time.Time {
 }
 
 func (s *span) setDate(y, mo, d int) {
-	t := s.cal.ToTime(y, mo, d)
+	t := s.cal.ToTime(y, mo, d, s.loc)
 	s.begin, s.end = t, t
 	s.hasDate = true
 }
@@ -47,7 +48,7 @@ func (s *span) nowYear() int {
 // nextYear shifts t one year forward in the locale's calendar.
 func (s *span) nextYear(t time.Time) time.Time {
 	y, mo, d := s.cal.FromTime(t)
-	return s.cal.ToTime(y+1, mo, d)
+	return s.cal.ToTime(y+1, mo, d, s.loc)
 }
 
 // currentYear is the year a bare month/day attributes to: the year already
@@ -204,8 +205,8 @@ func (s *span) applyGrabberUnit(toks []Token) {
 		s.begin, s.end = t, s.addMonths(t, 1)
 	case KindYear:
 		y, _, _ := s.cal.FromTime(s.now)
-		t := s.cal.ToTime(y+grab, 1, 1)
-		s.begin, s.end = t, s.cal.ToTime(y+grab+1, 1, 1)
+		t := s.cal.ToTime(y+grab, 1, 1, s.loc)
+		s.begin, s.end = t, s.cal.ToTime(y+grab+1, 1, 1, s.loc)
 		if grab != 0 {
 			s.explicitYear = true
 		}
@@ -216,7 +217,7 @@ func (s *span) applyGrabberUnit(toks []Token) {
 // startOfMonth returns the first day of t's month in the locale calendar.
 func (s *span) startOfMonth(t time.Time) time.Time {
 	y, mo, _ := s.cal.FromTime(t)
-	return s.cal.ToTime(y, mo, 1)
+	return s.cal.ToTime(y, mo, 1, s.loc)
 }
 
 // addMonths shifts t n months in the locale calendar, clamping the day.
@@ -231,7 +232,7 @@ func (s *span) addMonths(t time.Time, n int) time.Time {
 	if dim := s.cal.DaysInMonth(y, mo); d > dim {
 		d = dim
 	}
-	return s.cal.ToTime(y, mo, d)
+	return s.cal.ToTime(y, mo, d, s.loc)
 }
 
 // applyScalarUnit: [N, unit] or [N, unit, Pointer]. "in 2 weeks" and
@@ -268,7 +269,7 @@ func (s *span) advance(base time.Time, unit Kind, n, dir int) time.Time {
 		return s.addMonths(base, n*dir)
 	case KindYear:
 		y, mo, d := s.cal.FromTime(base)
-		return s.cal.ToTime(y+n*dir, mo, d)
+		return s.cal.ToTime(y+n*dir, mo, d, s.loc)
 	}
 	return base
 }
@@ -292,7 +293,7 @@ func (s *span) applyClock(toks []Token) {
 		return
 	}
 	b := s.baseDay()
-	s.begin = time.Date(b.Year(), b.Month(), b.Day(), h, m, 0, 0, time.UTC)
+	s.begin = time.Date(b.Year(), b.Month(), b.Day(), h, m, 0, 0, s.loc)
 	s.end = s.begin
 	s.hasTime = true
 	s.hasDate = true
@@ -359,7 +360,7 @@ func (s *span) applyDayPortion(toks []Token) {
 		return
 	}
 	b := s.baseDay()
-	s.begin = time.Date(b.Year(), b.Month(), b.Day(), h, 0, 0, 0, time.UTC)
+	s.begin = time.Date(b.Year(), b.Month(), b.Day(), h, 0, 0, 0, s.loc)
 	s.end = s.begin
 	s.hasTime = true
 	s.hasDate = true

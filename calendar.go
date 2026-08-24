@@ -2,9 +2,9 @@ package zaman
 
 import "time"
 
-// Calendar resolves a civil date (year, month, day) to a UTC instant.
+// Calendar resolves a civil date (year, month, day) to a time in loc.
 type Calendar interface {
-	ToTime(year, month, day int) time.Time
+	ToTime(year, month, day int, loc *time.Location) time.Time
 	DaysInMonth(year, month int) int
 	FromTime(t time.Time) (year, month, day int)
 }
@@ -12,8 +12,8 @@ type Calendar interface {
 // Gregorian is the proleptic Gregorian calendar.
 type Gregorian struct{}
 
-func (Gregorian) ToTime(y, m, d int) time.Time {
-	return time.Date(y, time.Month(m), d, 0, 0, 0, 0, time.UTC)
+func (Gregorian) ToTime(y, m, d int, loc *time.Location) time.Time {
+	return time.Date(y, time.Month(m), d, 0, 0, 0, 0, loc)
 }
 
 func (Gregorian) DaysInMonth(y, m int) int {
@@ -29,9 +29,9 @@ func (Gregorian) FromTime(t time.Time) (int, int, int) {
 // -61..3177 (Borkowski 1996, same as ICU's en-US-u-ca-persian through 2256).
 type SolarHijri struct{}
 
-func (SolarHijri) ToTime(y, m, d int) time.Time {
+func (SolarHijri) ToTime(y, m, d int, loc *time.Location) time.Time {
 	gy, gm, gd := d2g(j2d(y, m, d))
-	return time.Date(gy, time.Month(gm), gd, 0, 0, 0, 0, time.UTC)
+	return time.Date(gy, time.Month(gm), gd, 0, 0, 0, 0, loc)
 }
 
 func (SolarHijri) FromTime(t time.Time) (int, int, int) {
@@ -63,9 +63,9 @@ const islamicEpoch = 1948440
 // isIslamicLeap reports whether year has a 30-day Dhu al-Hijjah.
 func isIslamicLeap(y int) bool { return (y*11+14)%30 < 11 }
 
-func (Islamic) ToTime(y, m, d int) time.Time {
+func (Islamic) ToTime(y, m, d int, loc *time.Location) time.Time {
 	gy, gm, gd := d2g(islamicToJdn(y, m, d))
-	return time.Date(gy, time.Month(gm), gd, 0, 0, 0, 0, time.UTC)
+	return time.Date(gy, time.Month(gm), gd, 0, 0, 0, 0, loc)
 }
 
 func (Islamic) FromTime(t time.Time) (int, int, int) {

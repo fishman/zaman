@@ -26,7 +26,7 @@ func TestJalaaliAnchors(t *testing.T) {
 		t.Fatal("Esfand length wrong")
 	}
 	want := time.Date(2016, 4, 11, 0, 0, 0, 0, time.UTC)
-	if got := (SolarHijri{}).ToTime(1395, 1, 23); !got.Equal(want) {
+	if got := (SolarHijri{}).ToTime(1395, 1, 23, time.UTC); !got.Equal(want) {
 		t.Fatalf("SolarHijri.ToTime(1395,1,23) = %v, want %v", got, want)
 	}
 }
@@ -50,11 +50,11 @@ func TestJalaaliRoundTrip(t *testing.T) {
 func TestIslamicAnchors(t *testing.T) {
 	var c Islamic
 	// Epoch: 1 Muharram 1 AH = 19 July 622 CE.
-	if got := c.ToTime(1, 1, 1); !got.Equal(time.Date(622, 7, 19, 0, 0, 0, 0, time.UTC)) {
+	if got := c.ToTime(1, 1, 1, time.UTC); !got.Equal(time.Date(622, 7, 19, 0, 0, 0, 0, time.UTC)) {
 		t.Fatalf("epoch = %v, want 622-07-19", got)
 	}
 	// Common anchor: 1 Muharram 1445 AH = 19 July 2023.
-	if got := c.ToTime(1445, 1, 1); !got.Equal(time.Date(2023, 7, 19, 0, 0, 0, 0, time.UTC)) {
+	if got := c.ToTime(1445, 1, 1, time.UTC); !got.Equal(time.Date(2023, 7, 19, 0, 0, 0, 0, time.UTC)) {
 		t.Fatalf("1445-01-01 = %v, want 2023-07-19", got)
 	}
 	if !isIslamicLeap(1445) || c.DaysInMonth(1445, 12) != 30 {

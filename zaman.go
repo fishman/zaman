@@ -27,12 +27,13 @@ const (
 
 // Options tune parsing. Zero values mean "use the locale default".
 type Options struct {
-	Now                time.Time    // reference instant; zero = time.Now
-	Locale             string       // parse as this locale; empty = auto-detect
-	Guess              GuessMode    // zero = GuessMiddle
-	WeekStart          time.Weekday // zero = locale default
-	AmbiguousTimeRange int          // bare clock adds the PM occurrence when hour >= range; 0 = locale default; 24 = never
-	Endian             Endian       // zero = locale default
+	Now                time.Time      // reference instant; zero = time.Now
+	Locale             string         // parse as this locale; empty = auto-detect
+	Location           *time.Location // result timezone; nil = UTC
+	Guess              GuessMode      // zero = GuessMiddle
+	WeekStart          time.Weekday   // zero = locale default
+	AmbiguousTimeRange int            // bare clock adds the PM occurrence when hour >= range; 0 = locale default; 24 = never
+	Endian             Endian         // zero = locale default
 }
 
 // Span is a resolved time range. A point-in-time parse has Begin == End.

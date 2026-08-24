@@ -80,6 +80,7 @@ func (l *Locale) parse(s string, opts *Options) (*Result, error) {
 	sp := &span{
 		now:           now(opts),
 		cal:           l.calendar,
+		loc:           loc(opts),
 		weekStart:     l.weekStart,
 		ambigRange:    l.ambigRange,
 		defaultEndian: l.defaultEndian,
@@ -157,9 +158,18 @@ func (l *Locale) matchHandler(sig []Token, i int) (func(*span, []Token), bool, [
 	return best, bestRaw, bestToks, bestEnd
 }
 
+// loc returns the result timezone: Options.Location, else UTC.
+func loc(opts *Options) *time.Location {
+	if opts != nil && opts.Location != nil {
+		return opts.Location
+	}
+	return time.UTC
+}
+
+// now returns the reference instant in the result timezone.
 func now(opts *Options) time.Time {
 	if opts != nil && !opts.Now.IsZero() {
-		return opts.Now.UTC()
+		return opts.Now.In(loc(opts))
 	}
-	return time.Now().UTC()
+	return time.Now().In(loc(opts))
 }

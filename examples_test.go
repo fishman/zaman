@@ -47,6 +47,25 @@ func ExampleParseIn() {
 	// Output: 2024-01-24T12:00:00Z
 }
 
+// ExampleParse_location resolves the result in a caller-specified timezone.
+func ExampleParse_location() {
+	tokyo, err := time.LoadLocation("Asia/Tokyo")
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	r, err := zaman.Parse("tuesday", &zaman.Options{
+		Now:      time.Date(2024, 1, 15, 9, 0, 0, 0, tokyo), // Monday
+		Location: tokyo,
+	})
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	fmt.Println(r.Time.Format(time.RFC3339))
+	// Output: 2024-01-16T12:00:00+09:00
+}
+
 // ExampleResult shows the matched substring and offsets, for stripping a
 // recognized phrase out of a sentence.
 func ExampleResult() {
