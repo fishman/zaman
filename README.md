@@ -156,10 +156,9 @@ and numerals are covered by the corpus cases).
 
 ## Design
 
-The design doc (`references/zaman/DESIGN.md` in the notmutt workspace that
-grew this library) walks through the choices; the reference implementations
-that shaped it are [olebedev/when](https://github.com/olebedev/when) (simple
-public surface, regex-per-language ceiling) and
+[`DESIGN.md`](DESIGN.md) walks through the architecture; the reference
+implementations that shaped it are [olebedev/when](https://github.com/olebedev/when)
+(simple public surface, regex-per-language ceiling) and
 [ruby chronic](https://github.com/mojombo/chronic) (the tokenize/tag/handle
 grammar model, its English/whitespace/Gregorian assumptions). Both are
 advisory; the decision to be a data-driven Go engine is not inherited from
