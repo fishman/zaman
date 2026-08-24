@@ -20,6 +20,20 @@ func ExampleParse() {
 	// Output: 2024-01-16T10:30:00Z
 }
 
+// ExampleParse_locale pins the locale through Options instead of ParseIn.
+func ExampleParse_locale() {
+	r, err := zaman.Parse("فردا ساعت ۱۰:۳۰", &zaman.Options{
+		Now:    time.Date(2024, 1, 15, 9, 0, 0, 0, time.UTC),
+		Locale: "fa",
+	})
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	fmt.Println(r.Locale, r.Time.UTC().Format(time.RFC3339))
+	// Output: fa 2024-01-16T10:30:00Z
+}
+
 // ExampleParseIn forces a locale and skips detection.
 func ExampleParseIn() {
 	r, err := zaman.ParseIn("下周三", "zh", &zaman.Options{

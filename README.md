@@ -78,9 +78,10 @@ func main() {
 | `List()` | registered locale names |
 | `Register(l)` | add a locale |
 
-`Options` tune parsing: `Now` (reference instant), `Guess` (middle/begin/end
-within a span), `WeekStart`, `AmbiguousTimeRange` (when a bare clock like
-"10:30" may mean PM), `Endian` (how `1/2/2024` reads).
+`Options` tune parsing: `Now` (reference instant), `Locale` (parse as a
+specific locale; empty auto-detects), `Guess` (middle/begin/end within a
+span), `WeekStart`, `AmbiguousTimeRange` (when a bare clock like "10:30" may
+mean PM), `Endian` (how `1/2/2024` reads).
 
 `Result` carries `Time` (guessed point), `Span` (Begin/End range),
 `Text`/`Start`/`End` (matched substring and byte offsets), and `Locale`

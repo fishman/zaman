@@ -28,6 +28,7 @@ const (
 // Options tune parsing. Zero values mean "use the locale default".
 type Options struct {
 	Now                time.Time    // reference instant; zero = time.Now
+	Locale             string       // parse as this locale; empty = auto-detect
 	Guess              GuessMode    // zero = GuessMiddle
 	WeekStart          time.Weekday // zero = locale default
 	AmbiguousTimeRange int          // bare clock adds the PM occurrence when hour >= range; 0 = locale default; 24 = never
@@ -89,8 +90,13 @@ func List() []string {
 	return names
 }
 
-// Parse parses s with every plausible locale and returns the best match.
+// Parse parses s and returns the best match. When Options.Locale names a
+// locale, Parse is that locale and generation follows its calendar, digits,
+// and defaults; otherwise the locale is auto-detected by script.
 func Parse(s string, opts *Options) (*Result, error) {
+	if opts != nil && opts.Locale != "" {
+		return ParseIn(s, opts.Locale, opts)
+	}
 	var best *Result
 	for _, name := range detect(s) {
 		l := registry[name]
